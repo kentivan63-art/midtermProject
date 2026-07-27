@@ -84,9 +84,6 @@ try {
 
     $mail->send();
 
-    // Save the email in session so reset_password.php knows which account
-    $_SESSION['reset_email'] = $email;
-
     // Redirect user to reset_password.php
     header("Location: reset_password.php");
     exit;

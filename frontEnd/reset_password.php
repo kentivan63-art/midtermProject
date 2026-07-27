@@ -46,6 +46,11 @@ session_start();
                 <input type="password" name="password" placeholder="New password" required>
             </div>
 
+            <div class="input-group">
+                <label>Confirm Password</label>
+                <input type="password" name="confirm_password" placeholder="Confirm new password" required>
+            </div>
+
             <button type="submit" class="login-btn">Reset Password</button>
 
         </form>

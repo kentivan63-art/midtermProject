@@ -160,19 +160,32 @@
             body: "songID=" + encodeURIComponent(songId) + "&playlistID=" + encodeURIComponent(playlistId),
             credentials: "same-origin"
         })
-        .then(function (res) { return res.json(); })
+        .then(function (res) {
+            return res.text().then(function (text) {
+                try {
+                    return JSON.parse(text);
+                } catch (e) {
+                    return { success: false, error: "Server error (HTTP " + res.status + ")" };
+                }
+            });
+        })
         .then(function (data) {
-            if (data.success) {
-                var pl = (window.USER_PLAYLISTS || []).find(function (p) {
-                    return String(p.playlistID) === String(playlistId);
-                });
-                statusText.textContent = "✅ Added to " + (pl ? pl.name : "playlist") + "!";
-                setTimeout(function () {
-                    if (statusText) statusText.textContent = "Showing " + playlist.length + " track(s)";
-                }, 2500);
+            var pl = (window.USER_PLAYLISTS || []).find(function (p) {
+                return String(p.playlistID) === String(playlistId);
+            });
+            var plName = pl ? pl.name : "playlist";
+
+            if (data.success && data.already) {
+                statusText.textContent = "ℹ️ Already in " + plName;
+            } else if (data.success) {
+                statusText.textContent = "✅ Added to " + plName + "!";
             } else {
                 statusText.textContent = "❌ " + (data.error || "Failed to add to playlist");
             }
+
+            setTimeout(function () {
+                if (statusText) statusText.textContent = "Showing " + playlist.length + " track(s)";
+            }, 2500);
         })
         .catch(function () {
             statusText.textContent = "❌ Network error — could not add to playlist";

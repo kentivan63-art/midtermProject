@@ -27,6 +27,17 @@
         try { loadedExternalScripts[new URL(s.src, location.href).pathname] = true; } catch (e) {}
     });
 
+    // Mark this page's own head styles as SPA-managed so they get
+    // replaced on the first navigation. dashboard.css is the shared
+    // base stylesheet present on every shell page — keep it.
+    document.querySelectorAll("head style").forEach(function (s) {
+        s.setAttribute("data-spa", "");
+    });
+    document.querySelectorAll("head link[rel='stylesheet']").forEach(function (l) {
+        var href = l.getAttribute("href") || "";
+        if (href.indexOf("dashboard.css") === -1) l.setAttribute("data-spa", "");
+    });
+
     function pageKey(url) {
         try {
             var p = new URL(url, location.href).pathname;
@@ -94,6 +105,36 @@
         });
     }
 
+    // Pages like updates.php / admin_updates.php keep page-specific rules
+    // in <style> blocks (and extra <link> stylesheets) inside <head>.
+    // Since we only swap <main>, those must be synced manually or the
+    // page renders unstyled after an SPA navigation.
+    function syncHeadStyles(doc) {
+        // Drop styles injected by previous SPA navigations.
+        document.querySelectorAll("style[data-spa], link[data-spa]").forEach(function (n) {
+            n.parentNode.removeChild(n);
+        });
+
+        var existingHrefs = {};
+        document.querySelectorAll("link[rel='stylesheet']").forEach(function (l) {
+            try { existingHrefs[new URL(l.href, location.href).href] = true; } catch (e) {}
+        });
+
+        var nodes = doc.querySelectorAll("head style, head link[rel='stylesheet']");
+        for (var i = 0; i < nodes.length; i++) {
+            var node = nodes[i];
+            if (node.tagName === "LINK") {
+                var href;
+                try { href = new URL(node.getAttribute("href"), location.href).href; } catch (e) { continue; }
+                if (existingHrefs[href]) continue; // already loaded
+                existingHrefs[href] = true;
+            }
+            var clone = node.cloneNode(true);
+            clone.setAttribute("data-spa", "");
+            document.head.appendChild(clone);
+        }
+    }
+
     // Swap the page content from a fetched full HTML document.
     async function applyDocument(html, url, push) {
         var doc;
@@ -113,6 +154,7 @@
 
         var key = pageKey(url);
 
+        syncHeadStyles(doc);
         main.innerHTML = newMain.innerHTML;
         if (doc.title) document.title = doc.title;
         setActiveNav(key);

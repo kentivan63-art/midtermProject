@@ -56,32 +56,61 @@ if ($playlistID && $songID) {
     $result = $check->get_result();
 
     if ($result->num_rows > 0) {
-        $stmt = $conn->prepare("INSERT INTO playlist_songs (playlistID, songID) VALUES (?, ?)");
-        if (!$stmt) {
-            error_log("Prepare failed: " . $conn->error);
-            echo json_encode([
-                "success" => false,
-                "error" => "Database prepare failed: " . $conn->error
-            ]);
-            exit;
-        }
-        
-        $stmt->bind_param("ii", $playlistID, $songID);
-        if ($stmt->execute()) {
-            error_log("Successfully added song to playlist. playlistID: " . $playlistID . ", songID: " . $songID);
+        // Check if the song is already in the playlist
+        // (playlist_songs has a UNIQUE key on playlistID+songID)
+        $exists = $conn->prepare("SELECT 1 FROM playlist_songs WHERE playlistID = ? AND songID = ? LIMIT 1");
+        $exists->bind_param("ii", $playlistID, $songID);
+        $exists->execute();
+
+        if ($exists->get_result()->num_rows > 0) {
+            $exists->close();
             echo json_encode([
                 "success" => true,
+                "already" => true,
                 "playlistID" => $playlistID,
                 "songID" => $songID
             ]);
-        } else {
-            error_log("Execute failed: " . $stmt->error);
+            $check->close();
+            $conn->close();
+            exit;
+        }
+        $exists->close();
+
+        try {
+            $stmt = $conn->prepare("INSERT INTO playlist_songs (playlistID, songID) VALUES (?, ?)");
+            if (!$stmt) {
+                error_log("Prepare failed: " . $conn->error);
+                echo json_encode([
+                    "success" => false,
+                    "error" => "Database prepare failed: " . $conn->error
+                ]);
+                exit;
+            }
+
+            $stmt->bind_param("ii", $playlistID, $songID);
+            if ($stmt->execute()) {
+                error_log("Successfully added song to playlist. playlistID: " . $playlistID . ", songID: " . $songID);
+                echo json_encode([
+                    "success" => true,
+                    "playlistID" => $playlistID,
+                    "songID" => $songID
+                ]);
+            } else {
+                error_log("Execute failed: " . $stmt->error);
+                echo json_encode([
+                    "success" => false,
+                    "error" => "Database execute failed: " . $stmt->error
+                ]);
+            }
+            $stmt->close();
+        } catch (mysqli_sql_exception $e) {
+            // Duplicate entry or constraint violation — report cleanly
+            error_log("Insert exception: " . $e->getMessage());
             echo json_encode([
                 "success" => false,
-                "error" => "Database execute failed: " . $stmt->error
+                "error" => "Could not add song: " . $e->getMessage()
             ]);
         }
-        $stmt->close();
     } else {
         error_log("Playlist not found or user does not have permission");
         echo json_encode([

@@ -58,8 +58,7 @@ $result = $stmt->get_result();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Library - Groovify</title>
-    <link rel="stylesheet" href="../assets/dashboard.css?v=3">
-    <link rel="stylesheet" href="../assets/library.css?v=3">
+    <link rel="stylesheet" href="../assets/dashboard.css?v=4">
     <link rel="icon" type="image/x-icon" href="../groovifylogo.ico">
 
     <!--  ADDED STYLE ONLY -->

@@ -28,7 +28,7 @@ while($pl = $playlistResult->fetch_assoc()){
   <link rel="icon" type="image/x-icon" href="../groovifylogo.ico">
 
   <script>
-    const USER_PLAYLISTS = <?= json_encode($playlistArray); ?>;
+    window.USER_PLAYLISTS = <?= json_encode($playlistArray); ?>;
   </script>
 </head>
 
@@ -87,40 +87,13 @@ while($pl = $playlistResult->fetch_assoc()){
 
   </main>
 
-  <footer class="player">
-
-    <div class="now">
-      <div class="cover"></div>
-      <div class="meta">
-        <div class="title" id="npTitle">Select a track</div>
-        <div class="artist" id="npArtist">—</div>
-      </div>
-    </div>
-
-    <div class="controls">
-      <button class="icon" id="btnPlayPause">▶</button>
-
-      <div class="time">
-        <span id="curTime">0:00</span>
-        <div class="bar" id="seekBar">
-          <div class="fill" id="seekFill"></div>
-        </div>
-        <span id="durTime">0:00</span>
-      </div>
-    </div>
-
-    <div class="right">
-      <span>🔊</span>
-      <input id="vol" type="range" min="0" max="1" step="0.01" value="0.8">
-    </div>
-
-    <audio id="audioPlayer"></audio>
-
-  </footer>
+  <?php include __DIR__ . "/partials/player.php"; ?>
 
 </div>
 
-<script src="../assets/js/dashboard.js?v=<?php echo time(); ?>"></script>
+<script src="../assets/js/player.js"></script>
+<script src="../assets/js/dashboard.js"></script>
+<script src="../assets/js/spa.js"></script>
 
 </body>
 </html>

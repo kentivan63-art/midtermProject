@@ -270,7 +270,12 @@ if (empty($updates)) {
         </section>
     </main>
 
+    <?php include __DIR__ . "/partials/player.php"; ?>
+
 </div>
+
+<script src="../assets/js/player.js"></script>
+<script src="../assets/js/spa.js"></script>
 
 </body>
 </html>

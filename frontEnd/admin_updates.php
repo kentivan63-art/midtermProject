@@ -117,7 +117,7 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Updates - Groovify</title>
-    <link rel="stylesheet" href="../assets/dashboard.css?v=3">
+    <link rel="stylesheet" href="../assets/dashboard.css?v=4">
     <link rel="icon" type="image/x-icon" href="../groovifylogo.ico">
     <style>
         .admin-container {
@@ -417,7 +417,12 @@ try {
         </section>
     </main>
 
+    <?php include __DIR__ . "/partials/player.php"; ?>
+
 </div>
+
+<script src="../assets/js/player.js"></script>
+<script src="../assets/js/spa.js"></script>
 
 </body>
 </html>

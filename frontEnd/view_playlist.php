@@ -44,35 +44,9 @@ while($song = $songs->fetch_assoc()){
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($playlist["name"]); ?> - Groovify</title>
-    <link rel="stylesheet" href="../assets/dashboard.css?v=3">
+    <link rel="stylesheet" href="../assets/dashboard.css?v=4">
     <link rel="icon" type="image/x-icon" href="../groovifylogo.ico">
 </head>
-<body>
-
-<script>
-const playlistSongs = <?= json_encode($songsArray); ?>;
-
-function playSong(songID, title, artist, filePath) {
-    // Record listening history
-    fetch("track_listen.php", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: `songID=${songID}`,
-        credentials: 'same-origin'
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (data.success) {
-            console.log("Listening history recorded:", data);
-            // Play the song (you can add audio player logic here)
-            alert(`Now playing: ${title} by ${artist}`);
-        } else {
-            console.error("Failed to record listening history:", data.error);
-        }
-    })
-    .catch(err => console.error("Error recording listening history:", err));
-}
-</script>
 <body>
 
 <div class="app">
@@ -125,7 +99,14 @@ function playSong(songID, title, artist, filePath) {
             <?php endif; ?>
         </section>
     </main>
+
+    <?php include __DIR__ . "/partials/player.php"; ?>
+
 </div>
+
+<script src="../assets/js/player.js"></script>
+<script src="../assets/js/view_playlist.js"></script>
+<script src="../assets/js/spa.js"></script>
 
 </body>
 </html>
